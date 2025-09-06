@@ -1,0 +1,570 @@
+---
+title: "Exploring Indian Cuisines"
+author: 'Group 10 : Gowthamy S, Mainak Ghosh, Pranav Krishna, Karan Pratap Lohiya'
+date: "15 Nov 2024"
+output:
+  pdf_document: default
+  html_document:
+    df_print: paged
+always_allow_html: true
+cap.location: margin
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+knitr::opts_chunk$set(warning = F, message = F)
+```
+
+##### Under the guidance of Dr. Dootika Vats
+
+## Acknowledgement
+
+I extend my thanks to all the people who helped and guided me to engage
+with this initiative of exploring Indian cuisines. To think that this
+study-of such types available in over 10000 eateries spread out over over
+80 Indian cities-would have been impossible but for the help of my
+mentor colleagues.
+
+Among the things this group of talented persons, having done their job
+excellently, helped me in doing is research differences in regional
+culinary offers and gain a profound understanding of this really very
+complicated and multi-dimensional Indian food.
+
+## 1. Introduction
+
+1.1 Introduction to Diversity in Indian Cuisine
+
+Indian food turns out to be of a great variety and it is huge, starting
+from different flavors, ingredients, and also the method of cooking in
+each place. This diversity is due to the spices and plants proliferating
+the country together with the great cultural diversity of India and the
+varied climate. Indian cuisine is truly the expression of the
+geographical as well as cultural diverseness of this nation-from spicy
+foods from south to delicate, aromatic flavors of the north.
+
+These are characteristic features of Indian food.
+
+**Regional Specialties:**
+
+Indian cuisine is very regional in nature because each state or city has
+its speciality dishes, ingredients, and techniques to cook. For example,
+in North regions, curries are creamy, because they have set off from
+most of the dairy-based products; coastal regions probably have a
+preference for sea foods.
+
+**Variety of Cuisines Served:**
+
+Indian restaurants throughout this country provide most of the
+tastes-from authentic Indian recipes to Chinese, Italian, as well as
+Mediterranean influence.
+
+**Use of Spices:**
+
+It includes the usage of spices as an ingredient in Indian cooking, for
+giving flavor as well as many health benefits. Region to region, the
+Indians preparation is different, along with the right mix and quantity
+of spices as per need.
+
+**Vegetarian and Non-Vegetarian Choices:**
+
+Since some cultures tend to diet on plants naturally, vegetarian options
+abound in Indian food. However, many dishes are non-vegetarian sources:
+meat and seafood cooked strangely with unique tastes.
+
+
+**Global acceptance:**
+
+Also, other facts regarding the popularity of Indian food outside India
+are that its presence has come about due to the existence of related
+facts. This global acceptance increases the diversity of Indian food.
+
+**Economic and Cultural Influence:**
+
+Restaurant business revenues are derived from on-premises consumption,
+delivery services and take away/delivery services. This further means
+that the food industry forms a great proportion of the country's GDP. It
+also sustains several people in India, thereby creating an aesthetic
+curtain to continue traditional and cultural practices.
+
+From the various regional influences and the cost categories provided
+through this, in analyzing the differences between the various cuisines
+offered by 100 restaurants spread across more than 80 Indian cities, we
+gain an understanding of the representation of Indian cuisine as one
+that reflects the cultural diversity of the country as well as its shift
+in dietary choices.
+
+The initiative offers a background for understanding the change in
+Indian eating and the diversity of experiences available around the
+country.
+
+### 1.2 Objective
+
+This project will dig deeper into the range of culinary options from
+more than 80 locales spread across 10000 restaurants in India. In a foray
+to empower foodies who eat out at any venue in India, this study
+attempts to focus on regional diversity in the cuisine, cost
+distribution, and popularity trends.
+
+**1.2.1 A study of Culinary Diversity:**
+
+-   To analyse the varying taste of people from city to another.
+
+-   Compare the spread and diversification of sorts in different cities
+    to understand the range of cuisines that are on offer.
+
+**1.2.2 Cuisines of a City:**
+
+-   The restaurant offerings and customer preference would be analyzed
+    to show the most popular cuisines in any given city.
+
+-   Moreover, the use of data visualization tools will bring out local
+    favorites and emergent trends in popularity for specific cuisines.
+
+**1.2.3 Cost and Cuisine Distribution Analysis:**
+
+-   Price of food for each type of cuisine in different cities according
+    to the differences in price among comparable cuisines.
+
+-   This helps understand the regional pattern in restaurant food prices
+    by comparing the relative affordability of different cuisines at
+    different places.
+
+**1.2.4 Food affordability and accessibility :**
+
+-   To compare between two cities to see which city serves more variety
+    of food at a more affordable price range.
+
+-   To find how taste and type of food differs in different price range.
+
+
+## 2. Scraping and Cleaning the Data
+
+The data for different purposes has been scraped from various sources.
+
+We have scraped the following data:
+
+1.  Top 80 Cities across India.
+2.  Top 100 restaurants from each City.
+3.  Different Cuisines Served in Each restaurant.
+4.  Average price range in Restaurants.
+5.  Price Rating for each restaurant.
+6.  Latitude of Each City.
+7.  Longitude of Each City.
+
+Data on cities and geographical coordinates was obtained from **NRIOL**
+and **Wikipedia**, while restaurant information was gathered from
+**Restaurant Guru**.
+
+The scraped raw data sets were not ready-to-use; they contained missing
+values and inconsistencies. Data cleaning and organization were
+necessary to standardize the data, making it easier to use and analyze.
+
+To handle the data, the following R libraries were utilized:
+
+-   **rvest**: for web scraping HTML content
+-   **tidyverse**: for data manipulation and analysis
+-   **dplyr**: for data transformation
+
+## 2.1 Example of Data Extraction for Cities
+
+The following code was used to scrape the list of the top 80 most
+populated cities in India, including the city name, state, and
+coordinates:
+
+```{r, eval=FALSE, echo=TRUE}
+library(tidyverse)
+library(rvest)
+library(stringr)
+
+website<-read_html("https://www.nriol.com/india-statistics/biggest-cities-india.asp")
+cities<-website%>%html_table()
+table<-cities[[1]]
+
+table<-tibble("serial no."=table$`Serial no.`,"city name"=table$`Indian Cities`,"state"=table$`Indian States`)
+save(table,file="top_city.RData")
+```
+
+The resulting data set was stored in a file for easy access and further
+processing.
+
+## 2.2 Example of Restaurant Data Extraction
+
+The process for each city involved gathering data for up to 100
+restaurants, including the restaurant name, URL, price range, cost
+rating, cuisine type, city, and state.
+
+An example code snippet for extracting restaurant data for a single city
+is shown below:
+
+```{r, eval=FALSE, echo=TRUE}
+library(tidyverse)
+library(rvest)
+library(stringr)
+
+extract_cost <- function(span) {
+  cost_text <- span %>% html_attr("title")
+  dollar_signs <- span %>% html_nodes("i") %>% length()
+  list(cost_text = cost_text, dollar_signs = dollar_signs)
+}
+
+create_city_url <- function(city_name) {
+  formatted_name <- tolower(gsub(" ", "-", city_name))
+  return(paste0("https://restaurant-guru.in/", formatted_name, "#restaurant-list"))
+}
+
+scrape_city <- function(url) {
+  html_content <- read_html(url)
+  
+  restaurants <- html_content %>%
+    html_nodes(".rest_small")
+  
+  titles <- vector("character")
+  hrefs <- vector("character")
+  costs <- vector("list")
+  cuisines <- vector("character")
+  
+  for (restaurant in restaurants) {
+    title_node <- restaurant %>% html_node(".title")
+    titles <- c(titles, title_node %>% html_text())
+    hrefs <- c(hrefs, title_node %>% html_attr("href"))
+    
+    cost_span <- restaurant %>% html_node(".cost")
+    if (!is.na(cost_span)) {
+      costs <- c(costs, list(extract_cost(cost_span)))
+    } else {
+      costs <- c(costs, list(list(cost_text = NA, dollar_signs = NA)))
+    }
+    
+    cuisine_node <- restaurant %>% html_node(".cuisine_block")
+    if (!is.na(cuisine_node)) {
+      cuisines <- c(cuisines, cuisine_node %>% html_text())
+    } else {
+      cuisines <- c(cuisines, NA)
+    }
+  }
+  
+  restaurant_data <- data.frame(
+    Title = titles,
+    URL = hrefs,
+    Cost_Text = sapply(costs, function(x) x$cost_text),
+    Cost_DollarSigns = sapply(costs, function(x) x$dollar_signs),
+    Cuisine = cuisines,
+    stringsAsFactors = FALSE
+  )
+  
+  return(restaurant_data)
+}
+
+load("top_city.RData")
+cityurl <- sapply(table$`city name`, create_city_url)
+
+if (!dir.exists("restaurant_data")) {
+  dir.create("restaurant_data")
+}
+
+for (i in 1:nrow(table)) {
+  city_name <- table$`city name`[i]
+  state_name <- table$state[i]
+  url <- cityurl[i]
+  
+  tryCatch({
+    city_data <- scrape_city(url)
+    city_data$City <- city_name
+    city_data$State <- state_name
+    file_name <- paste0("restaurant_data/", gsub(" ", "_", tolower(city_name)), "_restaurants.RData")
+    save(city_data, file = file_name)
+    cat("Scraped and saved data for", city_name, "\n")
+    
+  }, error = function(e) {
+    cat("Error scraping data for", city_name, ":", conditionMessage(e), "\n")
+  })
+
+  Sys.sleep(2)
+}
+
+print("Scraping completed for all cities")
+```
+
+This script was applied to each city, iteratively scraping and saving
+restaurant data in a structured format. The extracted data was stored in
+individual files for each city.
+
+## 2.3 Data Description
+
+### 2.3.1 City Data
+
+The city data set includes the following columns:
+
+1.  **City Name**: Name of the city.
+2.  **State**: State where the city is located.
+3.  **Latitude**: Latitude of the city.
+4.  **Longitude**: Longitude of the city.
+
+### 2.3.2 Restaurant Data
+
+For each city, the restaurant dataset contains:
+
+1.  **Restaurant Name**: Name of the restaurant or dining establishment.
+2.  **URL**: Web link to the restaurant's page on Restaurant Guru.
+3.  **Price Range**: Average price range for a meal at the restaurant.
+4.  **Price Rating**: A rating representing the cost (e.g., 1-5 scale).
+5.  **Cuisine**: The type of cuisine served at the restaurant (e.g.,
+    Indian, Italian).
+6.  **City**: The city in which the restaurant is located.
+7.  **State**: The state in which the city is located.
+
+## 2.4. Data Cleaning and Organization
+
+After scraping, the data underwent a cleaning process to address issues
+such as:
+
+-   Removing rows with missing or null values.
+-   Standardizing column names and data types.
+-   Formatting price range data consistently across cities.
+-   Correcting discrepancies in city and state names.
+
+This cleaned data is now in a structured format, making it ready for
+further analysis and visualization in a Shiny application.
+
+## 2.5. Example Data
+
+Below is a sample of the cleaned data for a single city:
+
+------------------------------------------------------------------------
+
+This sample illustrates the structure and content of the cleaned
+dataset, which includes standardized and ready-to-use information for
+each restaurant.
+
+## 2.6. Conclusion
+
+The scraping and cleaning processes provided a comprehensive dataset of
+restaurant information for the top 80 cities in India. This data set is
+now ready for integration into a Shiny application, where users can
+explore restaurant options by city, cuisine, price range, and other
+features.
+
+## 3. Visualising the Dataset
+
+## 3.1 Interesting Questions
+
+The following are questions that our dataset can help us explore:
+
+1. **Which cities have the most diverse range of cuisines?**
+2. **What are the most popular cuisines in each city?**
+3. **How does the cost distribution for a given cuisine compare across different cities?**
+4. **Which city offers the most affordable options for each cuisine type?**
+5. **Is there a price range where specific cuisines are most popular?**
+
+### 3.2 Shiny app
+
+The Shiny App made by our group had the following features: 
+
+#### 3.2.1. Maps Tab:
+-   To geographically locate the cities to analyse restaurants from each
+    cities.
+
+#### 3.2.2 Cost Rating Distribution Tab:
+
+-   To analyse the cost rating of a particular city.
+
+#### 3.2.3 Cuisine Distribution Tab:
+
+-   To analyse the various cuisines available in each city.
+
+#### 3.3.4 Cuisine Across Cost Ratings Tab:
+
+-   To compare the cuisines available in each city with its rating.
+
+#### 3.3.5 Hotel Filter Tab:
+
+-   To filter the restaurants in each city based on the cuisines
+    available and the cost rating.
+
+#### 3.3.6 Comparison Tab:
+
+-   To compare the cuisines available in the selected cities.
+
+### 3.3 Generating visualisations for Hydrabad city using our Shiny App
+
+### 3.3.1 Bar Plot for Cost Rating Distribution
+
+This plot helps us understand the **overall distribution of restaurant cost ratings**. By analyzing cost ratings, we can see the typical price points available across different restaurants, highlighting affordability trends for diners.
+
+
+```{R, fig.width=6, fig.height=4}
+
+#| echo: false
+# 1. Cost Rating Distribution of Hyderabad.
+library(ggplot2)
+library(dplyr)
+library(stringr)
+
+load("/home/jjbigdub/gitrepo/mth-208-course-project-group10/Data/restaurant_data/hyderabad_restaurants.RData")
+
+city_data <- city_data %>% 
+  select(-URL, -Cost_DollarSigns, -City, -State) %>% 
+  filter(!is.na(Cost_Text) & !is.na(Cuisine)) %>%
+  mutate(
+    Cost_Rating = str_extract(Cost_Text, "^[^\\(]+") %>% str_trim(),
+    Cost_Range = str_extract(Cost_Text, "(?<=price )[^()]+") %>% str_trim()
+  ) %>%
+  select(-Cost_Text)
+
+# Plot
+data <- city_data
+ggplot(data, aes(x = Cost_Rating, fill = Cost_Rating)) +
+  geom_bar() +
+  scale_fill_brewer(palette = "Purples") +
+  theme_minimal() +
+  theme(
+    plot.background = element_rect(fill = "#2c3e50", color = NA),
+    panel.background = element_rect(fill = "#34495e", color = NA),
+    axis.title = element_text(color = "white"),
+    axis.text = element_text(color = "white"),
+    plot.title = element_text(size = 16, face = "bold", color = "white"),
+    legend.text = element_text(face = "bold", color = "white")
+  ) +
+  labs(title = "Distribution of Cost Ratings", x = "Cost Rating", y = "Number of Restaurants")
+
+ 
+```
+
+### 3.3.2 Unique Cuisines in Selected City
+
+To answer **Which cities have the most diverse range of cuisines**, we plot the number of unique cuisines available in each selected city. This gives us a clear visual on how culinary diversity varies by city.
+
+```{R}
+#| echo: false
+# 1. Display Unique Cuisines in Hyderabad
+load("/home/jjbigdub/gitrepo/mth-208-course-project-group10/Data/restaurant_data/hyderabad_restaurants.RData")
+city_data <- city_data %>% select(-URL, -Cost_DollarSigns, -City, -State) %>% filter(!is.na(Cuisine))
+
+# Get Unique Cuisines
+unique_cuisines <- unique(city_data$Cuisine)
+data.frame(Cuisine = unique_cuisines)
+```
+
+### 3.3.3 Cuisine Distribution
+
+This chart displays the **frequency of each cuisine type** in the dataset, helping us understand the popularity of specific cuisines across the country. We can observe which cuisines are widely available and which are more niche.
+
+```{R, fig.width=8, fig.height=4}
+#| echo: false
+# 3. Cuisine Distribution for Hyderabad
+load("/home/jjbigdub/gitrepo/mth-208-course-project-group10/Data/restaurant_data/hyderabad_restaurants.RData")
+city_data <- city_data %>% select(-URL, -Cost_DollarSigns, -City, -State) %>% filter(!is.na(Cuisine))
+
+# Plot
+barplot(
+  table(city_data$Cuisine),
+  col = "lightgreen",
+  main = "Cuisine Popularity",
+  xlab = "Cuisine Type",
+  ylab = "Number of Restaurants"
+)
+grid(nx = NULL, ny = NULL, col = "gray", lty = "dotted")
+```
+
+### 3.3.4 Cuisine Type vs. Cost Rating
+
+This visualization explores **how cost ratings vary for different cuisine types**, helping us answer questions about price distribution for each cuisine. This aids in identifying whether certain cuisines are typically more or less expensive.
+
+```{R, fig.width=8, fig.height=4}
+#| echo: false
+# 4. Relationship Between Cuisine Type and Cost Rating
+load("/home/jjbigdub/gitrepo/mth-208-course-project-group10/Data/restaurant_data/hyderabad_restaurants.RData")
+city_data <- city_data %>%
+  select(-URL, -Cost_DollarSigns, -City, -State) %>%
+  filter(!is.na(Cost_Text) & !is.na(Cuisine)) %>%
+  mutate(Cost_Rating = str_extract(Cost_Text, "^[^\\(]+") %>% str_trim())
+
+# Create Table and Plot
+cost_cuisine_table <- table(city_data$Cuisine, city_data$Cost_Rating)
+barplot(
+  cost_cuisine_table,
+  beside = TRUE,
+  col = rainbow(nrow(cost_cuisine_table)),
+  main = "Cuisine Variety Across Cost Ratings",
+  xlab = "Cost Rating",
+  ylab = "Number of Restaurants",
+  legend = rownames(cost_cuisine_table),
+  args.legend = list(x = "topright", bty = "n")
+)
+grid(nx = NULL, ny = NULL, col = "gray", lty = "dotted")
+
+```
+
+### 3.3.5 Cuisine Comparison Between Two Cities
+
+Comparing two cities, this plot shows the **distribution of cuisines in each city**, which is valuable for understanding local preferences and the culinary profile of each city.
+
+```{R, fig.width=6, fig.height=4}
+#| echo: false
+# 6. Compare Cuisine Distribution Between Hyderabad and Bangalore
+
+# Load Hyderabad data
+load("/home/jjbigdub/gitrepo/mth-208-course-project-group10/Data/restaurant_data/hyderabad_restaurants.RData")
+city_data1 <- city_data %>%
+  select(-URL, -Cost_DollarSigns, -City, -State) %>%
+  filter(!is.na(Cost_Text) & !is.na(Cuisine)) %>%
+  mutate(Cost_Rating = str_extract(Cost_Text, "^[^\\(]+") %>% str_trim())
+
+# Load Bangalore data
+load("/home/jjbigdub/gitrepo/mth-208-course-project-group10/Data/restaurant_data/mumbai_restaurants.RData")
+city_data2 <- city_data %>%
+  select(-URL, -Cost_DollarSigns, -City, -State) %>%
+  filter(!is.na(Cost_Text) & !is.na(Cuisine)) %>%
+  mutate(Cost_Rating = str_extract(Cost_Text, "^[^\\(]+") %>% str_trim())
+
+# Set up side-by-side plots
+par(mfrow = c(1, 2))
+
+# Hyderabad Cuisine Distribution
+barplot(
+  table(city_data1$Cuisine),
+  col = "skyblue",
+  main = "HYDERABAD",
+  xlab = "Number of Restaurants",
+  ylab = "Cuisine Type",
+  horiz = TRUE
+)
+grid(nx = NULL, ny = NULL, col = "gray", lty = "dotted")
+
+# Bangalore Cuisine Distribution
+barplot(
+  table(city_data2$Cuisine),
+  col = "orange",
+  main = "BANGALORE",
+  xlab = "Number of Restaurants",
+  ylab = "Cuisine Type",
+  horiz = TRUE
+)
+grid(nx = NULL, ny = NULL, col = "gray", lty = "dotted")
+
+# Reset plot layout
+par(mfrow = c(1, 1))
+
+```
+
+
+## 4. Final Conclusions
+
+The analysis reveals the rich culinary diversity available across Indian cities, with a wide variety of cuisines and price points. Key insights include:
+
+- **Diversity by City**: Major metropolitan areas like Delhi and Mumbai offer a broader range of cuisines, reflecting both their larger size and diverse populations.
+- **Popular Cuisines**: Certain cuisines, such as Indian and Chinese, are universally popular across cities, while others like Italian and Mexican are more niche.
+- **Cost Variability**: Different cuisines are associated with different price levels. For instance, global cuisines tend to have a higher price rating, whereas local cuisines offer more affordable options.
+- **Affordability Insights**: Certain cities provide more affordable dining options, making them more attractive for budget-conscious diners. This affordability is particularly evident for popular local cuisines.
+
+These findings help food enthusiasts navigate the diverse dining landscape in India by understanding culinary trends, price levels, and the regional distribution of cuisines.
+
+## 5. References
+
+- **NRIOL** for cities and geographical coordinates: [NRIOL - Indian Cities](https://www.nriol.com/india-statistics/indian-cities.asp)
+- **Wikipedia** for additional data on cities and locations: [Wikipedia - List of cities in India](https://en.wikipedia.org/wiki/List_of_cities_in_India)
+- **Restaurant Guru** for restaurant information: [Restaurant Guru](https://restaurant-guru.in/)
+
